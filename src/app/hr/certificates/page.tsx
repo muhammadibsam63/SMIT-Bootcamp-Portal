@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
+import { apiUrl } from "@/lib/api-url";
 export default function CertificatesPage() {
   const { items, loading, error, reload, create, update } = useResource<any>("/api/certificates");
   const toast = useToast();
@@ -16,7 +17,7 @@ export default function CertificatesPage() {
   const [batches, setBatches] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ studentId: "", batchId: "", title: "Certificate of Completion", overrideReason: "" });
-  useEffect(() => { fetch("/api/users?role=student&status=active&limit=100", { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
+  useEffect(() => { fetch(apiUrl("/api/users?role=student&status=active&limit=100"), { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
   const submit = async (e: React.FormEvent) => { e.preventDefault(); try { await create({ ...form, overrideReason: form.overrideReason.trim() || undefined }); setOpen(false); setForm({ studentId: "", batchId: "", title: "Certificate of Completion", overrideReason: "" }); toast.success("Certificate issued."); } catch (err: any) { toast.error(err.message); } };
   return (
     <div className="space-y-6">

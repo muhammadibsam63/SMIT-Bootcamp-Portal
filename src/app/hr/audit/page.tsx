@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, ShieldAlert, Search, RefreshCw, Link2 } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
+import { apiUrl } from "@/lib/api-url";
 
 function fmt(d: string) {
   return new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -19,7 +20,7 @@ export default function AuditPage() {
     try {
       const params = new URLSearchParams({ limit: "300" });
       if (q.trim()) params.set("q", q.trim());
-      const res = await fetch(`/api/audit-logs?${params.toString()}`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/audit-logs?${params.toString()}`), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load audit logs");
       setItems(json.data?.items || []);

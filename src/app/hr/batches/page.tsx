@@ -9,6 +9,7 @@ import { Spinner, EmptyState } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { apiUrl } from "@/lib/api-url";
 
 type Mentor = { _id: string; name: string; email: string };
 type Batch = {
@@ -51,7 +52,7 @@ export default function BatchesPage() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const res = await fetch("/api/batches", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/batches"), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load batches");
       setItems(json.data?.items || []);
@@ -61,7 +62,7 @@ export default function BatchesPage() {
 
   const loadMentors = useCallback(async () => {
     try {
-      const res = await fetch("/api/users?role=mentor&status=active&limit=100", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/users?role=mentor&status=active&limit=100"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setMentors(json.data?.items || []);
     } catch { /* ignore */ }
@@ -70,8 +71,8 @@ export default function BatchesPage() {
   useEffect(() => { load(); loadMentors(); }, [load, loadMentors]);
   useEffect(() => {
     Promise.all([
-      fetch("/api/bootcamps", { credentials: "include" }).then((r) => r.json()).catch(() => null),
-      fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()).catch(() => null),
+      fetch(apiUrl("/api/bootcamps"), { credentials: "include" }).then((r) => r.json()).catch(() => null),
+      fetch(apiUrl("/api/campuses"), { credentials: "include" }).then((r) => r.json()).catch(() => null),
     ]).then(([b, c]) => { setBootcamps(b?.data?.items || []); setCampuses(c?.data?.items || []); });
   }, []);
 
@@ -115,7 +116,7 @@ export default function BatchesPage() {
       mentorIds: form.mentorIds, bootcampId: form.bootcampId, campusId: form.campusId,
     };
     try {
-      const res = await fetch(editing ? `/api/batches/${editing._id}` : "/api/batches", {
+      const res = await fetch(apiUrl(editing ? `/api/batches/${editing._id}` : "/api/batches"), {
         method: editing ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify(editing ? { ...payload, startDate: form.startDate || null, endDate: form.endDate || null } : payload),
@@ -131,7 +132,7 @@ export default function BatchesPage() {
   const loadRoster = useCallback(async (batchId: string) => {
     setRosterLoading(true); setRosterError("");
     try {
-      const res = await fetch(`/api/batches/${batchId}/students`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/batches/${batchId}/students`), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load students");
       setRoster({ enrolled: json.data?.enrolled || [], available: json.data?.available || [], capacity: json.data?.capacity ?? null });
@@ -154,7 +155,7 @@ export default function BatchesPage() {
     if (!drawerBatch || ids.length === 0) return;
     setRosterBusy(true); setRosterMessage(null);
     try {
-      const res = await fetch(`/api/batches/${drawerBatch._id}/students`, {
+      const res = await fetch(apiUrl(`/api/batches/${drawerBatch._id}/students`), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({ action, studentIds: ids }),
       });
@@ -339,7 +340,7 @@ export default function BatchesPage() {
         tone="warning"
         onConfirm={async () => {
           if (!archiveTarget) return;
-          const res = await fetch(`/api/batches/${archiveTarget._id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ archive: true }) });
+          const res = await fetch(apiUrl(`/api/batches/${archiveTarget._id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ archive: true }) });
           const json = await res.json();
           if (!res.ok) throw new Error(json.error || "Could not archive batch");
           await load();

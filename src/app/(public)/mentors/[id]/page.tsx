@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Layers, UserX } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { apiUrl } from "@/lib/api-url";
 
 export default function MentorProfile() {
   const params = useParams<{ id: string }>();
@@ -13,7 +14,7 @@ export default function MentorProfile() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/mentors/${params.id}`)
+    fetch(apiUrl(`/api/mentors/${params.id}`), { credentials: "include" })
       .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Not found"); return j.data; })
       .then((d) => { setMentor(d.mentor); setBatches(d.batches || []); })
       .catch(() => setNotFound(true))

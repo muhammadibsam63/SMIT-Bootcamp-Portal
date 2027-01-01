@@ -4,6 +4,7 @@ import {
   AlertCircle, BadgeCheck, Building2, CheckCircle2, Clock, Expand, Loader2, LogIn, LogOut,
   Pause, Play, QrCode, RefreshCw, ShieldCheck, Square, Timer, UserCheck, XCircle,
 } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 const KARACHI = "Asia/Karachi";
 type Session = {
@@ -40,7 +41,7 @@ export function HrQrCommandCenter({ onChanged }: { onChanged?: () => void }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/session", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance/session"), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) throw new Error(json.error || "Could not load the attendance session.");
       setSession(json.data.session);
@@ -60,7 +61,7 @@ export function HrQrCommandCenter({ onChanged }: { onChanged?: () => void }) {
     const t = setInterval(() => void load(), 10000);
     setNowMs(Date.now());
     const clock = setInterval(() => setNowMs(Date.now()), 1000);
-    fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()).then((j) => {
+    fetch(apiUrl("/api/campuses"), { credentials: "include" }).then((r) => r.json()).then((j) => {
       const items = j.data?.items || [];
       if (Array.isArray(items)) { setCampuses(items); if (items.length === 1) setCampusId(String(items[0]._id)); }
     }).catch(() => {});
@@ -89,7 +90,7 @@ export function HrQrCommandCenter({ onChanged }: { onChanged?: () => void }) {
   };
 
   const start = () => act("start", async () => {
-    const res = await fetch("/api/attendance/session", {
+    const res = await fetch(apiUrl("/api/attendance/session"), {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
       body: JSON.stringify({ ...(campusId ? { campusId } : {}), eligibleRoles: roles }),
     });
@@ -98,7 +99,7 @@ export function HrQrCommandCenter({ onChanged }: { onChanged?: () => void }) {
   });
 
   const control = (action: "pause" | "resume" | "end" | "regenerate") => act(action, async () => {
-    const res = await fetch("/api/attendance/session", {
+    const res = await fetch(apiUrl("/api/attendance/session"), {
       method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include",
       body: JSON.stringify({ action }),
     });

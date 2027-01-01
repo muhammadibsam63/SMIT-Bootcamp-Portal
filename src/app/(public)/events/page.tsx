@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CalendarDays, MapPin } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 export default function Events() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    fetch("/api/public/events").then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
+    fetch(apiUrl("/api/public/events"), { credentials: "include" }).then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
   return (
     <div>

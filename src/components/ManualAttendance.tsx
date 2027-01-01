@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Save, Users, CheckCircle2, AlertCircle, Search, ClipboardCheck, History, Building2 } from "@/components/icons";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { apiUrl } from "@/lib/api-url";
 
 const STATUSES = [
   { key: "present", label: "Present", active: "bg-[#16A36A] text-white border-[#16A36A]", dot: "bg-[#16A36A]" },
@@ -53,15 +54,15 @@ export function ManualAttendance() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/bootcamps", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/batches", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/bootcamps"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/campuses"), { credentials: "include" }).then((r) => r.json()),
     ]).then(([b, ba, c]) => { setBootcamps(b.data?.items || []); setBatches(ba.data?.items || []); setCampuses(c.data?.items || []); }).catch(() => {});
   }, []);
 
   const loadRecent = useCallback(async () => {
     try {
-      const res = await fetch(`/api/reports/attendance?type=manual&from=${date}&to=${date}&format=json`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/reports/attendance?type=manual&from=${date}&to=${date}&format=json`), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setRecentEvents((json.data?.rows || []).slice(0, 12));
     } catch { /* ignore */ }
@@ -78,7 +79,7 @@ export function ManualAttendance() {
     try {
       let users: any[] = [];
       if (batchId) {
-        const res = await fetch(`/api/enrollments?batchId=${batchId}`, { credentials: "include" });
+        const res = await fetch(apiUrl(`/api/enrollments?batchId=${batchId}`), { credentials: "include" });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Could not load batch users");
         users = (json.data?.items || []).map((e: any) => ({
@@ -86,21 +87,21 @@ export function ManualAttendance() {
         }));
       } else {
         const params = new URLSearchParams({ role: "student", status: "active", limit: "100" });
-        const res = await fetch(`/api/users?${params.toString()}`, { credentials: "include" });
+        const res = await fetch(apiUrl(`/api/users?${params.toString()}`), { credentials: "include" });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Could not load users");
         users = (json.data?.items || []).map((u: any) => ({ id: String(u._id), name: u.name, email: u.email, role: u.role }));
       }
       // Filter by campus if chosen (students list has campusId only when loaded from users; enrollments path skip).
       if (campusId && !batchId) {
-        const usersRes = await fetch(`/api/users?role=student&status=active&limit=100`, { credentials: "include" }).then((r) => r.json());
+        const usersRes = await fetch(apiUrl(`/api/users?role=student&status=active&limit=100`), { credentials: "include" }).then((r) => r.json());
         const map = new Map<string, string>((usersRes.data?.items || []).map((u: any) => [String(u._id), String(u.campusId?._id || u.campusId || "")]));
         users = users.filter((u) => map.get(u.id) === campusId);
       }
 
       const attParams = new URLSearchParams({ date });
       if (batchId) attParams.set("batchId", batchId);
-      const attRes = await fetch(`/api/attendance?${attParams.toString()}`, { credentials: "include" });
+      const attRes = await fetch(apiUrl(`/api/attendance?${attParams.toString()}`), { credentials: "include" });
       const attJson = await attRes.json().catch(() => ({}));
       if (!attRes.ok) throw new Error(attJson.error || "Could not load existing attendance. Nothing was changed.");
       const records: any[] = attJson.data?.items || [];
@@ -156,7 +157,7 @@ export function ManualAttendance() {
       : r.status !== r.existing.status || hhmmFrom(r.existing?.checkInAt) !== r.checkInTime || hhmmFrom(r.existing?.checkOutAt) !== r.checkOutTime;
     const payloadRows = selectedRows.length > 0 ? selectedRows : rows.filter(isChanged);
     if (payloadRows.length === 0) { toast.info("No changes to save. Select students or change a status first."); return; }
-    const res = await fetch("/api/attendance/manual", {
+    const res = await fetch(apiUrl("/api/attendance/manual"), {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
       body: JSON.stringify({
         date, batchId: batchId || undefined,

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import { Clock, MapPin, Save, ShieldCheck, Crosshair, Loader2, CheckCircle2, AlertCircle, Info } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 type Policy = {
   timezone: string; shiftStart: string; shiftEnd: string; graceMinutes: number; minWorkedMinutes: number; geofenceEnabled: boolean; enforceShiftWindow?: boolean; manualAttendanceEnabled?: boolean;
@@ -21,7 +22,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/settings", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance/settings"), { credentials: "include" });
       const json = await res.json();
       const p: Policy | undefined = json.data?.policy;
       if (res.ok && p) {
@@ -62,7 +63,7 @@ export function AttendancePolicyPanel({ onSaved }: { onSaved?: () => void }) {
     const lat = form.latitude.trim() === "" ? null : Number(form.latitude);
     const lng = form.longitude.trim() === "" ? null : Number(form.longitude);
     try {
-      const res = await fetch("/api/attendance/settings", {
+      const res = await fetch(apiUrl("/api/attendance/settings"), {
         method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({
           shiftStart: form.shiftStart, shiftEnd: form.shiftEnd, graceMinutes: Number(form.graceMinutes), minWorkedMinutes: Number(form.minWorkedMinutes), geofenceEnabled: form.geofenceEnabled, enforceShiftWindow: form.enforceShiftWindow, manualAttendanceEnabled: form.manualAttendanceEnabled,

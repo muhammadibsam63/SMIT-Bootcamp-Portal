@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/ui/Spinner";
 import { PERMISSION_CATALOG } from "@/lib/permissions-catalog";
 import { isForbiddenForNonHr, profilePermissionLabels, profilePermissionsForRole, resolvePermissionsForEdit } from "@/lib/role-permissions";
 import { batchLabel, eligibleBatches, noBatchGuidance } from "@/lib/batch-options";
+import { apiUrl } from "@/lib/api-url";
 
 type Row = any;
 
@@ -79,9 +80,9 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/bootcamps", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/batches", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/campuses", { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/bootcamps"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/campuses"), { credentials: "include" }).then((r) => r.json()),
     ]).then(([b, ba, c]) => {
       setBootcamps(b.data?.items || []);
       setBatches(ba.data?.items || []);
@@ -98,7 +99,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
     if (debouncedQ) params.set("q", debouncedQ);
     params.set("sort", sort); params.set("order", order);
     params.set("page", String(page)); params.set("limit", "10");
-    fetch(`/api/users?${params.toString()}`, { credentials: "include" })
+    fetch(apiUrl(`/api/users?${params.toString()}`), { credentials: "include" })
       .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not load users"); return j; })
       .then((j) => { if (!cancelled) setData({ items: j.data?.items || [], total: j.data?.total || 0, pages: j.data?.pages || 1, counts: j.data?.counts || {} }); })
       .catch((e) => { if (!cancelled) setError(e.message); })
@@ -111,7 +112,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
     if (repairing) return;
     setRepairing(true);
     try {
-      const res = await fetch("/api/users/repair-permissions", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({}) });
+      const res = await fetch(apiUrl("/api/users/repair-permissions"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({}) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not repair permissions");
       const d = json.data;
@@ -128,7 +129,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
   const statusCounts = counts.statuses || {};
 
   const runAction = async (userId: string, action: string, extra: Record<string, unknown> = {}) => {
-    const res = await fetch(`/api/users/${userId}/actions`, {
+    const res = await fetch(apiUrl(`/api/users/${userId}/actions`), {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action, ...extra }),
     });
     const json = await res.json();
@@ -145,7 +146,7 @@ export function UsersCommandCenter({ initialRole = "" }: { initialRole?: string 
     if (!confirm) return;
     const { kind, user } = confirm;
     if (kind === "delete") {
-      const res = await fetch(`/api/users/${user._id}`, { method: "DELETE", credentials: "include" });
+      const res = await fetch(apiUrl(`/api/users/${user._id}`), { method: "DELETE", credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not remove user");
       removeRowLocally(user._id);
@@ -416,7 +417,7 @@ function CreateUserModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(""); setBusy(true);
     try {
-      const res = await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form) });
+      const res = await fetch(apiUrl("/api/users"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not create user");
       const d = json.data;
@@ -566,7 +567,7 @@ function UserDrawer({
     if (!userId) { setData(null); setEditing(false); return; }
     let cancelled = false;
     setLoading(true); setError("");
-    fetch(`/api/users/${userId}`, { credentials: "include" })
+    fetch(apiUrl(`/api/users/${userId}`), { credentials: "include" })
       .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not load profile"); return j; })
       .then((j) => { if (!cancelled) { setData(j.data); setForm(null); } })
       .catch((e) => { if (!cancelled) setError(e.message); })
@@ -588,13 +589,13 @@ function UserDrawer({
     if (!form) return;
     setSaving(true); setError("");
     try {
-      const res = await fetch(`/api/users/${u._id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form.statusLocked ? { ...form, status: undefined, statusLocked: undefined } : { ...form, statusLocked: undefined }) });
+      const res = await fetch(apiUrl(`/api/users/${u._id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form.statusLocked ? { ...form, status: undefined, statusLocked: undefined } : { ...form, statusLocked: undefined }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not update user");
       toast.success("User updated.");
       setEditing(false);
       onChanged();
-      const r = await fetch(`/api/users/${userId}`, { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
+      const r = await fetch(apiUrl(`/api/users/${userId}`), { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
     } catch (e: any) { setError(e.message); }
     setSaving(false);
   };
@@ -604,14 +605,14 @@ function UserDrawer({
     if (quickBusy) return; setQuickBusy(true);
     setError("");
     try {
-      const res = await fetch(`/api/users/${userId}/actions`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action }) });
+      const res = await fetch(apiUrl(`/api/users/${userId}/actions`), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Action failed");
       if (action === "resend_verification" || action === "resend_invitation" || action === "send_password_reset") {
         if (json.data?.sent) toast.success(action === "resend_verification" ? "New verification code sent." : action === "resend_invitation" ? "New activation link sent." : "Password reset link sent.");
         else throw new Error(json.data?.error || "Email provider could not deliver the message.");
       } else toast.success(`${json.data?.revoked ?? 0} session(s) revoked.`);
-      const r = await fetch(`/api/users/${userId}`, { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
+      const r = await fetch(apiUrl(`/api/users/${userId}`), { credentials: "include" }); const j = await r.json(); if (r.ok) setData(j.data);
       onChanged();
     } catch (e: any) { setError(e.message); }
     setQuickBusy(false);

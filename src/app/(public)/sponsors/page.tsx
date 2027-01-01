@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Handshake } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 export default function Sponsors() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    fetch("/api/public/sponsors").then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
+    fetch(apiUrl("/api/public/sponsors"), { credentials: "include" }).then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
   return (
     <div>

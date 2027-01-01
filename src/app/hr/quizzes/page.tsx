@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
 import { Modal } from "@/components/ui/Modal";
+import { apiUrl } from "@/lib/api-url";
 
 type Question = { type: "mcq" | "short"; prompt: string; options: string[]; correctIndex: number; correctText: string; marks: number };
 const emptyQuestion = (): Question => ({ type: "mcq", prompt: "", options: ["", "", "", ""], correctIndex: 0, correctText: "", marks: 1 });
@@ -27,7 +28,7 @@ export default function HrQuizzesPage() {
   const load = useCallback(async () => {
     setLoading(true); setLoadError("");
     try {
-      const [qr, br] = await Promise.all([fetch("/api/quizzes", { credentials: "include" }), fetch("/api/batches", { credentials: "include" })]);
+      const [qr, br] = await Promise.all([fetch(apiUrl("/api/quizzes"), { credentials: "include" }), fetch(apiUrl("/api/batches"), { credentials: "include" })]);
       const q = await qr.json().catch(() => ({})); const b = await br.json().catch(() => ({}));
       if (!qr.ok) throw new Error(q.error || "Could not load assessments");
       setItems(q.data?.items || []); setBatches(br.ok ? b.data?.items || [] : []);
@@ -40,7 +41,7 @@ export default function HrQuizzesPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true); setError("");
     try {
-      const res = await fetch("/api/quizzes", {
+      const res = await fetch(apiUrl("/api/quizzes"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({
           batchId: form.batchId, title: form.title.trim(), description: form.description.trim() || undefined,
@@ -66,7 +67,7 @@ export default function HrQuizzesPage() {
 
   const changeStatus = async (id: string, patch: any) => {
     setMsg("");
-    const res = await fetch(`/api/quizzes/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(patch) });
+    const res = await fetch(apiUrl(`/api/quizzes/${id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(patch) });
     const json = await res.json();
     if (!res.ok) { setError(json.error || "Update failed"); return; }
     await load();
@@ -74,7 +75,7 @@ export default function HrQuizzesPage() {
   };
   const remove = async () => {
     if (!pendingDelete) return;
-    const res = await fetch(`/api/quizzes/${pendingDelete._id}`, { method: "DELETE", credentials: "include" });
+    const res = await fetch(apiUrl(`/api/quizzes/${pendingDelete._id}`), { method: "DELETE", credentials: "include" });
     const json = await res.json();
     if (!res.ok) { setError(json.error || "Delete failed"); setPendingDelete(null); return; }
     setPendingDelete(null); setMsg("Quiz deleted."); await load();
@@ -83,7 +84,7 @@ export default function HrQuizzesPage() {
     if (expanded === id) { setExpanded(null); return; }
     setExpanded(id); setAttempts([]);
     try {
-      const res = await fetch(`/api/quizzes/${id}/attempt`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/quizzes/${id}/attempt`), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Could not load attempts");
       setAttempts(json.data?.items || []);

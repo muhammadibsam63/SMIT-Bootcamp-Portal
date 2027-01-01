@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
 import { Badge } from "@/components/ui/Badge";
 import { nowMs } from "@/lib/quiz-helpers";
+import { apiUrl } from "@/lib/api-url";
 
 export default function StudentQuizzes() {
   const [items, setItems] = useState<any[]>([]);
@@ -18,7 +19,7 @@ export default function StudentQuizzes() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await fetch("/api/quizzes", { credentials: "include" });
+    const res = await fetch(apiUrl("/api/quizzes"), { credentials: "include" });
     const json = await res.json();
     setItems(res.ok ? json.data?.items || [] : []);
     setLoading(false);
@@ -38,7 +39,7 @@ export default function StudentQuizzes() {
     setSubmitting(true); setMessage(null);
     try {
       const payload = { answers: active.questions.map((q: any) => ({ questionId: String(q._id), ...(q.type === "mcq" ? { index: answers[q._id]?.index } : { text: answers[q._id]?.text || "" }) })) };
-      const res = await fetch(`/api/quizzes/${active._id}/attempt`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(payload) });
+      const res = await fetch(apiUrl(`/api/quizzes/${active._id}/attempt`), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(payload) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not submit attempt");
       setMessage({ type: "ok", text: `${json.data.message}${json.data.result ? ` Score: ${json.data.result.score}/${json.data.result.maxScore}.` : ""}` });

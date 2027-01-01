@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShieldCheck, MailCheck, KeyRound, Loader2, CheckCircle2, AlertCircle, ArrowRight, RefreshCw, Eye, EyeOff, Lock } from "@/components/icons";
 import { useToast } from "@/components/ui/Toast";
+import { apiUrl } from "@/lib/api-url";
 
 function Inner() {
   const sp = useSearchParams();
@@ -78,7 +79,7 @@ function VerifyOtp({ vid }: { vid: string }) {
     e.preventDefault();
     setError(""); setBusy(true);
     try {
-      const res = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid, otp }) });
+      const res = await fetch(apiUrl("/api/auth/verify-otp"), { credentials: "include", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid, otp }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Verification failed");
       if (json.data?.activationPath) { router.replace(json.data.activationPath); return; }
@@ -90,7 +91,7 @@ function VerifyOtp({ vid }: { vid: string }) {
   const resend = async () => {
     setError("");
     try {
-      const res = await fetch("/api/auth/resend-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) });
+      const res = await fetch(apiUrl("/api/auth/resend-otp"), { credentials: "include", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not resend the code");
       toast.success("A new 6-digit code was sent to your email.");
@@ -155,7 +156,7 @@ function SetPassword({ token }: { token: string }) {
   const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/auth/activate?token=${encodeURIComponent(token)}`)
+    fetch(apiUrl(`/api/auth/activate?token=${encodeURIComponent(token)}`), { credentials: "include" })
       .then((r) => r.json())
       .then((j) => setState({ loading: false, valid: !!j.data?.valid, name: j.data?.name, email: j.data?.email, role: j.data?.role }))
       .catch(() => setState({ loading: false, valid: false }));
@@ -167,7 +168,7 @@ function SetPassword({ token }: { token: string }) {
     if (password !== confirm) { setError("Passwords do not match."); return; }
     setBusy(true);
     try {
-      const res = await fetch("/api/auth/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password, confirmPassword: confirm }) });
+      const res = await fetch(apiUrl("/api/auth/activate"), { credentials: "include", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, password, confirmPassword: confirm }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Activation failed");
       setDone(true);

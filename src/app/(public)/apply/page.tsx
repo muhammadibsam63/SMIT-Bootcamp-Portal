@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, ArrowLeft, Send } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 export default function Apply() {
   const [form, setForm] = useState({ applicantName: "", applicantEmail: "", applicantPhone: "", bootcampId: "" });
@@ -12,13 +13,13 @@ export default function Apply() {
   useEffect(() => {
     const pre = new URLSearchParams(window.location.search).get("bootcamp");
     if (pre) setForm((f) => ({ ...f, bootcampId: pre }));
-    fetch("/api/bootcamps?status=published").then((r) => r.json()).then((j) => setBootcamps(j.data?.items || [])).catch(() => {});
+    fetch(apiUrl("/api/bootcamps?status=published"), { credentials: "include" }).then((r) => r.json()).then((j) => setBootcamps(j.data?.items || [])).catch(() => {});
   }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setError("");
     try {
-      const res = await fetch("/api/applications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const res = await fetch(apiUrl("/api/applications"), { credentials: "include", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const json = await res.json();
       if (!res.ok) setError(json.error || "Failed to submit application");
       else setResult(json.data);

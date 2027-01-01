@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Target, Eye, Heart, ArrowRight, CheckCircle2, Sparkles, Rocket, Lightbulb, MessageSquareText, Users, BadgeCheck } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
+import { apiUrl } from "@/lib/api-url";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -35,8 +36,8 @@ export default function About() {
   const [stats, setStats] = useState<any>(null);
 
   useEffect(() => {
-    fetch("/api/mentors").then((r) => r.json()).then((j) => setMentors(j.data?.items || [])).catch(() => {});
-    fetch("/api/public/stats").then((r) => r.json()).then((j) => setStats(j.data)).catch(() => {});
+    fetch(apiUrl("/api/mentors"), { credentials: "include" }).then((r) => r.json()).then((j) => setMentors(j.data?.items || [])).catch(() => {});
+    fetch(apiUrl("/api/public/stats"), { credentials: "include" }).then((r) => r.json()).then((j) => setStats(j.data)).catch(() => {});
   }, []);
 
   const statItems = stats

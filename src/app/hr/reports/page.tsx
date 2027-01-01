@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart3, Download, Printer, Filter, RefreshCw, FileSpreadsheet, AlertCircle, Loader2 } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import { apiUrl } from "@/lib/api-url";
 
 const REPORT_TYPES = [
   { key: "attendance", label: "All attendance" },
@@ -40,7 +41,7 @@ export default function ReportsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])).catch(() => {});
+    fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])).catch(() => {});
   }, []);
 
   const params = useMemo(() => {
@@ -57,7 +58,7 @@ export default function ReportsPage() {
     try {
       const p = new URLSearchParams(params);
       p.set("format", "json");
-      const res = await fetch(`/api/reports/attendance?${p.toString()}`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/reports/attendance?${p.toString()}`), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load report");
       setData(json.data);
@@ -75,7 +76,7 @@ export default function ReportsPage() {
     try {
       const p = new URLSearchParams(params);
       p.set("format", "csv");
-      const res = await fetch(`/api/reports/attendance?${p.toString()}`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/reports/attendance?${p.toString()}`), { credentials: "include" });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error || "Export failed");

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, Save, CheckCircle2, AlertCircle, ExternalLink, Info, Lock } from "@/components/icons";
 import Link from "next/link";
+import { apiUrl } from "@/lib/api-url";
 
 type Bootcamp = {
   _id: string; name: string; slug: string; tagline?: string; description?: string; durationWeeks?: number;
@@ -19,7 +20,7 @@ export default function BlockchainProgramPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/bootcamps", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/bootcamps"), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Could not load the program");
       const b: Bootcamp | undefined = json.data?.item;
@@ -49,7 +50,7 @@ export default function BlockchainProgramPage() {
     if (!bootcamp) { setMessage({ type: "err", text: "Program has not loaded yet — reload before saving." }); return; }
     setSaving(true); setMessage(null);
     try {
-      const res = await fetch("/api/bootcamps", {
+      const res = await fetch(apiUrl("/api/bootcamps"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

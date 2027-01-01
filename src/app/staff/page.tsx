@@ -5,6 +5,7 @@ import { ClipboardList, Users, CalendarCheck, ArrowRight, CheckCircle2, Clock, L
 import { Badge } from "@/components/ui/Badge";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
+import { apiUrl } from "@/lib/api-url";
 
 export default function StaffOverview() {
   const [stats, setStats] = useState<any>(null);
@@ -13,8 +14,8 @@ export default function StaffOverview() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/stats", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/applications", { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/stats"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/applications"), { credentials: "include" }).then((r) => r.json()),
     ]).then(([s, a]) => { setStats(s.data); setApps(a.data?.items || []); }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 

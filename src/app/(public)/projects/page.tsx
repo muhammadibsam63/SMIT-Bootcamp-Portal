@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { FolderKanban, ExternalLink } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 export default function Projects() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    fetch("/api/public/projects").then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
+    fetch(apiUrl("/api/public/projects"), { credentials: "include" }).then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
   return (
     <div>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LogIn, LogOut, Clock, CheckCircle2, AlertCircle, CalendarDays, Timer, Navigation, ShieldCheck, ShieldOff, Loader2, Crosshair } from "@/components/icons";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
+import { apiUrl } from "@/lib/api-url";
 
 type TodayData = { record: any; batch: any; date: string; policy: any; shift: any };
 type GpsInfo = { shared?: boolean; verified?: boolean; distanceMeters?: number; accuracy?: number };
@@ -42,7 +43,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/today", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance/today"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setData(json.data);
     } catch { /* keep the last state */ }
@@ -88,7 +89,7 @@ export function CheckInCard({ onUpdate, title = "Today's Attendance" }: { onUpda
 
     setPhase("saving");
     try {
-      const res = await fetch(`/api/attendance/${action}`, {
+      const res = await fetch(apiUrl(`/api/attendance/${action}`), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify(coords),
       });

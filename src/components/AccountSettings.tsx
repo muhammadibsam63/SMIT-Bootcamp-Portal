@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { KeyRound, Lock, Eye, EyeOff, ShieldCheck, Bell, MonitorSmartphone, LogOut, Loader2, CheckCircle2, AlertCircle, Info } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
 import { MfaPanel } from "@/components/MfaPanel";
+import { apiUrl } from "@/lib/api-url";
 
 type Msg = { type: "ok" | "err"; text: string } | null;
 
@@ -59,7 +60,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
 
   const loadSessions = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/sessions", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setSessions(json.data?.items || []);
     } catch { /* ignore */ }
@@ -67,7 +68,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
 
   useEffect(() => {
     if (!user?.id) return;
-    fetch(`/api/users/${user.id}`, { credentials: "include" }).then((r) => r.json()).then((j) => {
+    fetch(apiUrl(`/api/users/${user.id}`), { credentials: "include" }).then((r) => r.json()).then((j) => {
       const rec = j.data?.user || j.data;
       if (rec) {
         setRecord(rec);
@@ -83,7 +84,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
     if (pw.next !== pw.confirm) { setPwMsg({ type: "err", text: "New password and confirmation do not match." }); return; }
     setChangingPw(true);
     try {
-      const res = await fetch("/api/auth/change-password", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
+      const res = await fetch(apiUrl("/api/auth/change-password"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not change password");
       setPwMsg({ type: "ok", text: "Password changed successfully." });
@@ -97,7 +98,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
     setPrefs({ ...prefs, [key]: value });
     setPrefMsg(null); setSavingPrefs(true);
     try {
-      const res = await fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ [key]: value }) });
+      const res = await fetch(apiUrl("/api/auth/preferences"), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ [key]: value }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save preference");
       setPrefMsg({ type: "ok", text: "Notification preferences saved." });
@@ -108,7 +109,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
   const revokeOthers = async () => {
     setRevoking(true); setSessionMsg(null);
     try {
-      const res = await fetch("/api/auth/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: "others" }) });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: "others" }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not sign out other sessions");
       setSessionMsg({ type: "ok", text: json.data?.revoked ? `Signed out ${json.data.revoked} other session${json.data.revoked === 1 ? "" : "s"}.` : "No other active sessions found." });
@@ -120,7 +121,7 @@ export function AccountSettings({ showAccountInfo = true }: { showAccountInfo?: 
   const revokeOne = async (id: string) => {
     setSessionMsg(null);
     try {
-      const res = await fetch("/api/auth/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id }) });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not revoke session");
       setSessionMsg({ type: "ok", text: "Session signed out." });

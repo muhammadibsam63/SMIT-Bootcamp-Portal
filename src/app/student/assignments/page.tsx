@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ClipboardList, CalendarDays, Upload, Send, Paperclip, CheckCircle2, AlertCircle, Loader2, Link2, MessageSquare, Award, ChevronDown, X } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 type Filter = "all" | "pending" | "submitted" | "graded";
 
@@ -29,8 +30,8 @@ export default function StudentAssignments() {
   const load = useCallback(async () => {
     try {
       const [aRes, sRes] = await Promise.all([
-        fetch("/api/assignments", { credentials: "include" }).then((r) => r.json()),
-        fetch("/api/submissions", { credentials: "include" }).then((r) => r.json()),
+        fetch(apiUrl("/api/assignments"), { credentials: "include" }).then((r) => r.json()),
+        fetch(apiUrl("/api/submissions"), { credentials: "include" }).then((r) => r.json()),
       ]);
       const subs: any[] = sRes.data?.items || [];
       const map = new Map(subs.map((s) => [String(s.assignmentId), s]));
@@ -69,7 +70,7 @@ export default function StudentAssignments() {
     const fd = new FormData();
     fd.append("file", file);
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/uploads");
+    xhr.open("POST", apiUrl("/api/uploads"));
     xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) setUploading((u) => ({ ...u, [id]: Math.round((e.loaded / e.total) * 100) })); };
     xhr.onload = () => {
@@ -101,7 +102,7 @@ export default function StudentAssignments() {
     setSubmittingId(a._id);
     setMessages((m) => { const c = { ...m }; delete c[a._id]; return c; });
     try {
-      const res = await fetch("/api/submissions", {
+      const res = await fetch(apiUrl("/api/submissions"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({ assignmentId: a._id, content: f.content.trim(), fileUrl: f.fileUrl.trim() || undefined }),
       });

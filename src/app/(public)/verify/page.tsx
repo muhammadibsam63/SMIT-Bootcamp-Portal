@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ShieldCheck, BadgeCheck, XCircle, Search } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 export default function Verify() {
   const [id, setId] = useState("");
@@ -10,7 +11,7 @@ export default function Verify() {
   const check = async (e: React.FormEvent) => {
     e.preventDefault(); setError(""); setResult(null); setLoading(true);
     try {
-      const res = await fetch(`/api/certificates/verify/${encodeURIComponent(id.trim())}`);
+      const res = await fetch(apiUrl(`/api/certificates/verify/${encodeURIComponent(id.trim())}`), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) setError(json.error || "Certificate not found");
       else setResult(json.data);

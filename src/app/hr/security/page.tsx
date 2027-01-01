@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, ShieldAlert, Activity, KeyRound, LogIn, LogOut, Users, Mail, Fingerprint, RefreshCw, CheckCircle2, XCircle, AlertTriangle, Smartphone } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
+import { apiUrl } from "@/lib/api-url";
 
 function fmt(d?: string | null) {
   if (!d) return "—";
@@ -19,7 +20,7 @@ export default function SecurityCenterPage() {
 
   const loadDiag = useCallback(async () => {
     try {
-      const res = await fetch("/api/hr/email-diagnostics", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/hr/email-diagnostics"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setDiag(json.data);
     } catch { /* diagnostics are best-effort */ }
@@ -29,7 +30,7 @@ export default function SecurityCenterPage() {
   const sendTestEmail = async () => {
     setTestBusy(true); setTestResult(null);
     try {
-      const res = await fetch("/api/hr/email-diagnostics", { method: "POST", credentials: "include" });
+      const res = await fetch(apiUrl("/api/hr/email-diagnostics"), { method: "POST", credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Test failed");
       setDiag(json.data.diagnostics);
@@ -41,7 +42,7 @@ export default function SecurityCenterPage() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const res = await fetch("/api/security/overview", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/security/overview"), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load security data");
       setData(json.data);

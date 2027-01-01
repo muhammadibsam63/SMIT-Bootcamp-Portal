@@ -12,6 +12,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { HeroIllustration } from "@/components/home/HeroIllustration";
 import { InstallApp } from "@/components/InstallApp";
 import { LogoMark } from "@/components/Logo";
+import { apiUrl } from "@/lib/api-url";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -93,7 +94,7 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
-    const get = (url: string) => fetch(url).then((r) => r.json()).then((j) => j.data).catch(() => null);
+    const get = (url: string) => fetch(apiUrl(url), { credentials: "include" }).then((r) => r.json()).then((j) => j.data).catch(() => null);
     get("/api/bootcamps?status=published").then((d) => setBootcamps(d?.items || [])).finally(() => setBootcampsLoading(false));
     get("/api/mentors").then((d) => setMentors(d?.items || []));
     get("/api/public/projects").then((d) => setProjects(d?.items || []));

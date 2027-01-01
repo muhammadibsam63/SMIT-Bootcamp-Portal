@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { LifeBuoy, Send, Loader2, CheckCircle2, AlertCircle, MessageSquare, Clock, ArrowRight, Wrench, ShieldQuestion } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 const STATUS_STYLE: Record<string, string> = {
   open: "bg-[#F5C45E]/20 text-[#96600F] dark:text-[#F8D488]",
@@ -22,7 +23,7 @@ export default function StudentHelp() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/support-tickets", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/support-tickets"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setItems(json.data?.items || []);
     } catch { /* ignore */ }
@@ -35,7 +36,7 @@ export default function StudentHelp() {
     e.preventDefault();
     setSubmitting(true); setMessage(null);
     try {
-      const res = await fetch("/api/support-tickets", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form) });
+      const res = await fetch(apiUrl("/api/support-tickets"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(form) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not send your request");
       setMessage({ type: "ok", text: "Request sent. The support team will review it and update the status here." });

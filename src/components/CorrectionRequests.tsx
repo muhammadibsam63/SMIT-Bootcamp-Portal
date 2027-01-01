@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, XCircle, Send, Loader2, Wrench, Clock, CalendarDays } from "@/components/icons";
 import { formatTime } from "@/lib/attendance";
+import { apiUrl } from "@/lib/api-url";
 
 type Mode = "hr" | "self";
 const KIND_LABEL: Record<string, string> = { missing_check_in: "Missing check-in", missing_check_out: "Missing check-out", time_correction: "Wrong time" };
@@ -24,7 +25,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/corrections", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance/corrections"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setItems(json.data?.items || []);
     } catch { /* ignore */ }
@@ -36,7 +37,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
   const review = async (id: string, status: "approved" | "rejected") => {
     setBusyId(id); setError(""); setMessage("");
     try {
-      const res = await fetch(`/api/attendance/corrections/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ status }) });
+      const res = await fetch(apiUrl(`/api/attendance/corrections/${id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ status }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not review request");
       setMessage(status === "approved" ? "Request approved. The attendance record was updated." : "Request rejected.");
@@ -54,7 +55,7 @@ export function CorrectionRequests({ mode, onReviewed }: { mode: Mode; onReviewe
     if (!checkInIso && !checkOutIso) { setError("Enter a corrected check-in time, check-out time, or both."); return; }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/attendance/corrections", {
+      const res = await fetch(apiUrl("/api/attendance/corrections"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({ date: form.date, kind: form.kind, requestedCheckInAt: checkInIso, requestedCheckOutAt: checkOutIso, reason: form.reason }),
       });

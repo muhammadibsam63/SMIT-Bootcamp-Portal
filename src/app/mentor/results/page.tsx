@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
+import { apiUrl } from "@/lib/api-url";
 
 export default function MentorResults() {
   const { items, loading, create } = useResource<any>("/api/results");
@@ -14,8 +15,8 @@ export default function MentorResults() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/users?role=student").then((r) => r.json()).then((j) => setStudents(j.data?.items || []));
-    fetch("/api/batches").then((r) => r.json()).then((j) => setBatches(j.data?.items || []));
+    fetch(apiUrl("/api/users?role=student"), { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || []));
+    fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || []));
   }, []);
 
   return (

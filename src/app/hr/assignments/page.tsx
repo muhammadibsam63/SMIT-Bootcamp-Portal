@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
+import { apiUrl } from "@/lib/api-url";
 
 type Status = "draft" | "published" | "closed";
 
@@ -51,7 +52,7 @@ export default function AssignmentsPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/batches", { credentials: "include" })
+    fetch(apiUrl("/api/batches"), { credentials: "include" })
       .then((r) => r.json())
       .then((j) => { if (active) setBatches(j.data?.items || j.data || []); })
       .catch(() => {})

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
+import { apiUrl } from "@/lib/api-url";
 export default function StipendsPage() {
   const { items, loading, error, reload, create, update } = useResource<any>("/api/stipends");
   const toast = useToast();
@@ -16,7 +17,7 @@ export default function StipendsPage() {
   const [batches, setBatches] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ studentId: "", batchId: "", period: "", amount: 0, status: "pending" });
-  useEffect(() => { fetch("/api/users?role=student&status=active&limit=100", { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
+  useEffect(() => { fetch(apiUrl("/api/users?role=student&status=active&limit=100"), { credentials: "include" }).then((r) => r.json()).then((j) => setStudents(j.data?.items || [])); fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
   const [saving, setSaving] = useState(false);
   const submit = async (e: React.FormEvent) => { e.preventDefault(); if (saving) return; setSaving(true); try { await create(form); setOpen(false); setForm({ studentId: "", batchId: "", period: "", amount: 0, status: "pending" }); toast.success("Stipend created."); } catch (err: any) { toast.error(err.message); } setSaving(false); };
   return (

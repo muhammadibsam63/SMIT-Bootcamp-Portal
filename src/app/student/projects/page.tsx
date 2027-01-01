@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FolderKanban, Plus, CheckCircle2, Circle, CalendarDays, Award, Loader2, X, Send, Sparkles } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 const ORDER = ["proposed", "in_progress", "review", "completed"];
 const LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
@@ -25,8 +26,8 @@ export default function StudentProjects() {
   const load = useCallback(async () => {
     try {
       const [pRes, hRes] = await Promise.all([
-        fetch("/api/projects", { credentials: "include" }).then((r) => r.json()),
-        fetch("/api/student/home", { credentials: "include" }).then((r) => r.json()),
+        fetch(apiUrl("/api/projects"), { credentials: "include" }).then((r) => r.json()),
+        fetch(apiUrl("/api/student/home"), { credentials: "include" }).then((r) => r.json()),
       ]);
       setItems(pRes.data?.items || []);
       const b = hRes.data?.batch;
@@ -43,7 +44,7 @@ export default function StudentProjects() {
     if (!hasBatch) return;
     setSaving(true); setMessage(null);
     try {
-      const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ title: form.title, description: form.description, batchId }) });
+      const res = await fetch(apiUrl("/api/projects"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ title: form.title, description: form.description, batchId }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not create project");
       setMessage({ type: "ok", text: "Project created. Your mentor can now review it." });

@@ -4,6 +4,7 @@ import {
   AlertCircle, BarChart3, Briefcase, Clock3, Download, GraduationCap, LogIn, LogOut,
   Palmtree, Percent, RefreshCw, UserCheck, Users, UserX,
 } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 /**
  * Attendance Reports — summary cards from real records:
@@ -40,7 +41,7 @@ function fmtDate(key: string) {
 }
 
 async function fetchData(url: string) {
-  const res = await fetch(url, { credentials: "include" });
+  const res = await fetch(apiUrl(url), { credentials: "include" });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.success === false) throw new Error(json.error || "Could not load attendance report.");
   return json.data;

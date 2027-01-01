@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { CalendarCheck, Users, UserCheck, UserX, Clock3, Palmtree, Hourglass, Percent, ChevronLeft, ChevronRight, Filter, RefreshCw } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 const KPI_TONES = {
   blue: "bg-[#08745B]/10 text-[#075B49]",
@@ -36,7 +37,7 @@ export function HrAttendanceOverview({ onOpenManual }: { onOpenManual?: () => vo
     if (batchId) params.set("batchId", batchId);
     if (bootcampId) params.set("bootcampId", bootcampId);
     try {
-      const res = await fetch(`/api/attendance/overview?${params.toString()}`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/attendance/overview?${params.toString()}`), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load attendance overview");
       setData(json.data);

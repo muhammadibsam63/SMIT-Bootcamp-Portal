@@ -46,7 +46,14 @@ export function DashboardLayout({ title, nav, role = "student", children }: { ti
   const [search, setSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
+  // Client-side guest guard: required when the API (and its session cookie)
+  // lives on the Express backend domain, where the proxy cannot see it.
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [loading, user, pathname]);
   const reduce = useReducedMotion();
   const meta = ROLE_META[role] || ROLE_META.student;
 

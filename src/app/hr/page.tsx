@@ -15,6 +15,7 @@ import {
 import {
   hasNum, num, SectionHeader, StatCard, type IconType, type OverviewData,
 } from "@/components/hr-overview/shared";
+import { apiUrl } from "@/lib/api-url";
 
 const KPI_DEFS: Array<{
   key: keyof NonNullable<OverviewData["kpis"]>;
@@ -75,7 +76,7 @@ export default function HrOverview() {
     try {
       const params = new URLSearchParams({ range: r });
       if (r === "custom") { params.set("from", f); params.set("to", t); }
-      const res = await fetch(`/api/hr/overview?${params.toString()}`, {
+      const res = await fetch(apiUrl(`/api/hr/overview?${params.toString()}`), {
         credentials: "include",
         signal: controller.signal,
         headers: { Accept: "application/json" },

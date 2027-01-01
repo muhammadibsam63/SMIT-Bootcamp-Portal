@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Clock, ArrowLeft, CheckCircle2, ArrowRight, Sparkles, Layers, GraduationCap, Code, Smartphone, BarChart3, Palette } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { apiUrl } from "@/lib/api-url";
 
 function bootcampIconEl(name: string, className: string) {
   const n = (name || "").toLowerCase();
@@ -27,7 +28,7 @@ export default function BootcampDetail() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/bootcamps/${params.id}`)
+    fetch(apiUrl(`/api/bootcamps/${params.id}`), { credentials: "include" })
       .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Not found"); return j.data; })
       .then((d) => setItem(d))
       .catch(() => setNotFound(true))

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Download, History, RefreshCw, Search, X } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 /**
  * Attendance History — recorded attendance rows from
@@ -108,7 +109,7 @@ export function HrAttendanceHistory({ refreshKey = 0 }: { refreshKey?: number })
     setError("");
     try {
       const params = new URLSearchParams({ from, to });
-      const res = await fetch(`/api/reports/attendance?${params.toString()}`, { credentials: "include" });
+      const res = await fetch(apiUrl(`/api/reports/attendance?${params.toString()}`), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) throw new Error(json.error || "Could not load attendance history.");
       setRows(Array.isArray(json.data?.rows) ? json.data.rows : []);

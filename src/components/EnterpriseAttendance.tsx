@@ -1,4 +1,5 @@
 "use client";
+import { apiUrl } from "@/lib/api-url";
 /**
  * EnterpriseAttendance — HR attendance command center (14 sections).
  *
@@ -52,7 +53,7 @@ const SECTIONS: { key: EnterpriseSection; label: string; icon: any }[] = [
 
 /* ------------------------------ data helpers ------------------------------ */
 async function getJson(url: string): Promise<any> {
-  const res = await fetch(url, { credentials: "include" });
+  const res = await fetch(apiUrl(url), { credentials: "include" });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
   return json.data ?? json;
@@ -62,7 +63,7 @@ function entGet(section: string, params: Record<string, string> = {}): Promise<a
   return getJson(`/api/attendance/enterprise?${q.toString()}`);
 }
 async function entPost(action: string, payload: Record<string, any> = {}): Promise<any> {
-  const res = await fetch("/api/attendance/enterprise", {
+  const res = await fetch(apiUrl("/api/attendance/enterprise"), {
     method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
     body: JSON.stringify({ action, ...payload }),
   });
@@ -640,7 +641,7 @@ function ShiftsSection({ refreshKey, onSaved }: { refreshKey: number; onSaved: (
     try {
       // The settings API saves shift + campus together; send the loaded campus
       // back unchanged so editing the shift never wipes GPS settings.
-      const res = await fetch("/api/attendance/settings", {
+      const res = await fetch(apiUrl("/api/attendance/settings"), {
         method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({
           shiftStart: form.shiftStart, shiftEnd: form.shiftEnd,
@@ -839,7 +840,7 @@ function NotificationsSection({ onUnread }: { onUnread: (n: number) => void }) {
   const mark = async (body: Record<string, any>, apply: (list: any[]) => any[], msg: string) => {
     setBusy(JSON.stringify(body));
     try {
-      const res = await fetch("/api/notifications", {
+      const res = await fetch(apiUrl("/api/notifications"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => ({}));

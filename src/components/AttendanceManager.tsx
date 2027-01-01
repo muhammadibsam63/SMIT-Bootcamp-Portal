@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Save, Users, CheckCircle2, AlertCircle, CalendarDays, Clock, ClipboardCheck, History } from "@/components/icons";
 import { formatTime } from "@/lib/attendance";
+import { apiUrl } from "@/lib/api-url";
 
 const STATUSES = [
   { key: "present", label: "Present", chip: "bg-[#16A36A]/12 text-[#08745B] dark:text-[#B9E5D5]", dot: "bg-[#16A36A]", active: "bg-[#16A36A] text-white border-[#16A36A] shadow-sm" },
@@ -30,7 +31,7 @@ export function AttendanceManager() {
   const loadRecent = useCallback(async () => {
     setLoadingRecent(true);
     try {
-      const res = await fetch("/api/attendance", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setRecent(json.data?.items || []);
     } catch { /* ignore */ }
@@ -38,7 +39,7 @@ export function AttendanceManager() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/batches", { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])).catch(() => {});
+    fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])).catch(() => {});
     loadRecent();
   }, [loadRecent]);
 
@@ -47,8 +48,8 @@ export function AttendanceManager() {
     let cancelled = false;
     setLoadingRows(true);
     Promise.all([
-      fetch(`/api/enrollments?batchId=${batchId}`, { credentials: "include" }).then((r) => r.json()),
-      fetch(`/api/attendance?batchId=${batchId}&date=${date}`, { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl(`/api/enrollments?batchId=${batchId}`), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl(`/api/attendance?batchId=${batchId}&date=${date}`), { credentials: "include" }).then((r) => r.json()),
     ]).then(([enr, att]) => {
       if (cancelled) return;
       const existing: any[] = att.data?.items || [];
@@ -73,7 +74,7 @@ export function AttendanceManager() {
     if (!batchId || rows.length === 0) return;
     setSaving(true); setMessage(null);
     try {
-      const res = await fetch("/api/attendance", {
+      const res = await fetch(apiUrl("/api/attendance"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify(rows.map((r) => ({ batchId, studentId: r.studentId, date, status: r.status }))),
       });

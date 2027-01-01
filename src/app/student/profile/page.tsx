@@ -8,6 +8,7 @@ import {
 } from "@/components/icons";
 import { useAuth } from "@/components/AuthContext";
 import { extractProfileRecord, profileDisplayFields } from "@/lib/uploads";
+import { apiUrl } from "@/lib/api-url";
 
 type Msg = { type: "ok" | "err"; text: string } | null;
 
@@ -78,7 +79,7 @@ export default function StudentProfile() {
 
   const loadSessions = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/sessions", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setSessions(json.data?.items || []);
     } catch { /* ignore */ }
@@ -89,7 +90,7 @@ export default function StudentProfile() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/users/${user.id}`, { credentials: "include" });
+        const res = await fetch(apiUrl(`/api/users/${user.id}`), { credentials: "include" });
         const json = await res.json();
         if (!cancelled && res.ok) {
           const u: any = extractProfileRecord(json);
@@ -120,7 +121,7 @@ export default function StudentProfile() {
     setUploadPct(1);
     const fd = new FormData(); fd.append("file", file); fd.append("purpose", "profile");
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/uploads"); xhr.withCredentials = true;
+    xhr.open("POST", apiUrl("/api/uploads")); xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) setUploadPct(Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = async () => {
       setUploadPct(null);
@@ -160,7 +161,7 @@ export default function StudentProfile() {
     }
     setSavingProfile(true); setProfileMsg(null);
     try {
-      const res = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: name.trim() || record?.name, profile: { phone: phone.trim(), bio: bio.trim(), ...(avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}) } }) });
+      const res = await fetch(apiUrl(`/api/users/${user.id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ name: name.trim() || record?.name, profile: { phone: phone.trim(), bio: bio.trim(), ...(avatarUrl.trim() ? { avatarUrl: avatarUrl.trim() } : {}) } }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save profile");
       const saved = { name: name.trim() || record?.name || "", phone: phone.trim(), bio: bio.trim(), avatarUrl: photo || loaded.avatarUrl };
@@ -178,7 +179,7 @@ export default function StudentProfile() {
     if (pw.next !== pw.confirm) { setPwMsg({ type: "err", text: "New password and confirmation do not match." }); return; }
     setChangingPw(true);
     try {
-      const res = await fetch("/api/auth/change-password", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
+      const res = await fetch(apiUrl("/api/auth/change-password"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not change password");
       setPwMsg({ type: "ok", text: "Password changed successfully." });
@@ -192,7 +193,7 @@ export default function StudentProfile() {
     setPrefs({ ...prefs, [key]: value });
     setPrefMsg(null); setSavingPrefs(true);
     try {
-      const res = await fetch("/api/auth/preferences", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ [key]: value }) });
+      const res = await fetch(apiUrl("/api/auth/preferences"), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ [key]: value }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not save preference");
       setPrefMsg({ type: "ok", text: "Notification preferences saved." });
@@ -203,7 +204,7 @@ export default function StudentProfile() {
   const revokeOthers = async () => {
     setRevoking(true); setSessionMsg(null);
     try {
-      const res = await fetch("/api/auth/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: "others" }) });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id: "others" }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not sign out other sessions");
       setSessionMsg({ type: "ok", text: json.data?.revoked ? `Signed out ${json.data.revoked} other session${json.data.revoked === 1 ? "" : "s"}.` : "No other active sessions found." });
@@ -215,7 +216,7 @@ export default function StudentProfile() {
   const revokeOne = async (id: string) => {
     setSessionMsg(null);
     try {
-      const res = await fetch("/api/auth/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id }) });
+      const res = await fetch(apiUrl("/api/auth/sessions"), { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ id }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not revoke session");
       setSessionMsg({ type: "ok", text: "Session signed out." });
@@ -338,7 +339,7 @@ export default function StudentProfile() {
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit" className="btn btn-primary min-h-10" disabled={savingProfile}>{savingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {savingProfile ? "Saving…" : "Save changes"}</button>
               <button type="button" className="btn btn-secondary min-h-10" disabled={!detailsDirty || savingProfile} onClick={resetDetails}>Cancel</button>
-              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={async () => { try { const r = await fetch(`/api/users/${user!.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: null, avatarPublicId: null } }) }); if (!r.ok) throw new Error((await r.json()).error || "Could not remove photo"); setAvatarUrl(""); setLoaded((l) => ({ ...l, avatarUrl: "" })); setRecord((r: any) => ({ ...r, profile: { ...(r?.profile || {}), avatarUrl: "" } })); setAvatarMsg({ type: "ok", text: "Profile photo removed." }); await refresh(); } catch (e: any) { setAvatarMsg({ type: "err", text: e.message }); } }}><Trash2 className="h-3.5 w-3.5" /> Remove photo</button>}
+              {avatarUrl && <button type="button" className="btn btn-ghost btn-sm text-muted" onClick={async () => { try { const r = await fetch(apiUrl(`/api/users/${user!.id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ profile: { avatarUrl: null, avatarPublicId: null } }) }); if (!r.ok) throw new Error((await r.json()).error || "Could not remove photo"); setAvatarUrl(""); setLoaded((l) => ({ ...l, avatarUrl: "" })); setRecord((r: any) => ({ ...r, profile: { ...(r?.profile || {}), avatarUrl: "" } })); setAvatarMsg({ type: "ok", text: "Profile photo removed." }); await refresh(); } catch (e: any) { setAvatarMsg({ type: "err", text: e.message }); } }}><Trash2 className="h-3.5 w-3.5" /> Remove photo</button>}
             </div>
           </form>
 

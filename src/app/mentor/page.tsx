@@ -5,6 +5,7 @@ import { Layers, Users, CalendarCheck, ClipboardList, ArrowRight, BookOpen, File
 import { Badge } from "@/components/ui/Badge";
 import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
+import { apiUrl } from "@/lib/api-url";
 
 export default function MentorOverview() {
   const [batches, setBatches] = useState<any[]>([]);
@@ -14,9 +15,9 @@ export default function MentorOverview() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/batches", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/enrollments", { credentials: "include" }).then((r) => r.json()),
-      fetch("/api/assignments", { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/enrollments"), { credentials: "include" }).then((r) => r.json()),
+      fetch(apiUrl("/api/assignments"), { credentials: "include" }).then((r) => r.json()),
     ]).then(([b, e, a]) => { setBatches(b.data?.items || []); setEnrollments(e.data?.items || []); setAssignments(a.data?.items || []); }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 

@@ -8,6 +8,7 @@ import {
   WifiOff, X, XCircle,
 } from "@/components/icons";
 import { mapScanError, mapScanSuccess, type ScanFeedback } from "@/lib/scan-feedback";
+import { apiUrl } from "@/lib/api-url";
 
 const KARACHI = "Asia/Karachi";
 type CurrentState = "NOT_STARTED" | "CHECKED_IN" | "COMPLETED" | "MISSING_CHECKOUT";
@@ -92,7 +93,7 @@ export function RoleAttendanceScanner({ onChanged, showHistory = true }: { onCha
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance/session/my", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance/session/my"), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) throw new Error(json.error || "Could not load your attendance.");
       setData(json.data); setLoadError("");
@@ -172,7 +173,7 @@ export function RoleAttendanceScanner({ onChanged, showHistory = true }: { onCha
     }
     lockRef.current = true; setBusy(true); setScanFailure(null);
     try {
-      const res = await fetch("/api/attendance/session/scan", {
+      const res = await fetch(apiUrl("/api/attendance/session/scan"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({ payload, requestId: crypto.randomUUID() }),
       });

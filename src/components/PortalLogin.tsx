@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@/components/AuthContext";
 import { LogoMark } from "@/components/Logo";
 import { ROLE_HOME, resolvePortalTab, type Portal } from "@/lib/portal";
+import { apiUrl } from "@/lib/api-url";
 
 /* Premium Emerald identity (login screens) */
 const C = {
@@ -96,7 +97,7 @@ function PortalLoginInner({ initialPortal }: { initialPortal?: Portal }) {
     if (Object.keys(errors).length) return;
     setLoading(true); setError("");
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch(apiUrl("/api/auth/login"), {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include",
         body: JSON.stringify({ email: email.trim(), password, portal, mfaToken: mfa || undefined }),
       });

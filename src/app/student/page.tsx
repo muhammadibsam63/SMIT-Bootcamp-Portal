@@ -12,6 +12,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { StaggerGroup, StaggerItem, Reveal } from "@/components/motion/Reveal";
 import { useAuth } from "@/components/AuthContext";
 import { isOfflineError, nextRetryDelayMs, shouldRetryLoad } from "@/lib/offline-retry";
+import { apiUrl } from "@/lib/api-url";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const STATUS_LABEL: Record<string, string> = { proposed: "Proposed", in_progress: "In progress", review: "In review", completed: "Completed" };
@@ -59,7 +60,7 @@ export default function StudentOverview() {
       return;
     }
     try {
-      const res = await fetch("/api/student/home", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/student/home"), { credentials: "include" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load your dashboard");
       setData(json.data);

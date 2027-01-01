@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Clock, ArrowRight, Search, Code, Smartphone, BarChart3, Palette, CheckCircle2, Layers, Sparkles } from "@/components/icons";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/Reveal";
+import { apiUrl } from "@/lib/api-url";
 
 const cardGradients = [
   "from-[#075B49] via-[#075B49] to-[#08745B]",
@@ -25,7 +26,7 @@ export default function Bootcamps() {
   const [q, setQ] = useState("");
 
   useEffect(() => {
-    fetch("/api/bootcamps?status=published").then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
+    fetch(apiUrl("/api/bootcamps?status=published"), { credentials: "include" }).then((r) => r.json()).then((j) => setItems(j.data?.items || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
   const filtered = useMemo(() => {

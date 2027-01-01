@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { apiUrl } from "@/lib/api-url";
 export function useResource<T = any>(url: string) {
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
@@ -7,7 +8,7 @@ export function useResource<T = any>(url: string) {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(apiUrl(url), { credentials: "include" });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Failed");
       setItems(json.data?.items || json.data || []);
@@ -16,7 +17,7 @@ export function useResource<T = any>(url: string) {
   }, [url]);
   useEffect(() => { load(); }, [load]);
   const create = async (body: any) => {
-    const res = await fetch(url.split("?")[0], { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
+    const res = await fetch(apiUrl(url.split("?")[0]), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || "Failed");
     await load();
@@ -24,7 +25,7 @@ export function useResource<T = any>(url: string) {
   };
   const update = async (id: string, body: any, path?: string) => {
     const base = path || url.split("?")[0];
-    const res = await fetch(`${base}/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
+    const res = await fetch(apiUrl(`${base}/${id}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || "Failed");
     await load();
@@ -32,7 +33,7 @@ export function useResource<T = any>(url: string) {
   };
   const remove = async (id: string, path?: string) => {
     const base = path || url.split("?")[0];
-    const res = await fetch(`${base}/${id}`, { method: "DELETE", credentials: "include" });
+    const res = await fetch(apiUrl(`${base}/${id}`), { method: "DELETE", credentials: "include" });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.error || "Failed");
     await load();

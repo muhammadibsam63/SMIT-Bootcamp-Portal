@@ -8,6 +8,7 @@ import { QrCode } from "@/components/icons";
 import { AttendanceCalendar } from "@/components/AttendanceCalendar";
 import { CorrectionRequests } from "@/components/CorrectionRequests";
 import { formatTime, durationBetween, formatMinutes } from "@/lib/attendance";
+import { apiUrl } from "@/lib/api-url";
 
 export default function StudentAttendance() {
   const [manualEnabled, setManualEnabled] = useState(true);
@@ -18,7 +19,7 @@ export default function StudentAttendance() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/attendance", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/attendance"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setItems(json.data?.items || []);
     } catch { /* ignore */ }
@@ -27,7 +28,7 @@ export default function StudentAttendance() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    fetch("/api/attendance/settings", { credentials: "include" }).then((r) => r.json()).then((j) => { if (j.data?.policy?.timezone) setTimezone(j.data.policy.timezone); setManualEnabled(j.data?.policy?.manualAttendanceEnabled !== false); }).catch(() => {});
+    fetch(apiUrl("/api/attendance/settings"), { credentials: "include" }).then((r) => r.json()).then((j) => { if (j.data?.policy?.timezone) setTimezone(j.data.policy.timezone); setManualEnabled(j.data?.policy?.manualAttendanceEnabled !== false); }).catch(() => {});
   }, []);
 
   const onUpdate = useCallback(() => { setRefreshKey((k) => k + 1); load(); }, [load]);

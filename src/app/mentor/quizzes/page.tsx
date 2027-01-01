@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Spinner, EmptyState } from "@/components/ui/Spinner";
+import { apiUrl } from "@/lib/api-url";
 export default function MentorQuizzes() {
   const { items, loading, create } = useResource<any>("/api/quizzes");
   const [batches, setBatches] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ batchId: "", title: "", duration: 30, totalMarks: 100, status: "draft" });
-  useEffect(() => { fetch("/api/batches").then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
+  useEffect(() => { fetch(apiUrl("/api/batches"), { credentials: "include" }).then((r) => r.json()).then((j) => setBatches(j.data?.items || [])); }, []);
   const submit = async (e: React.FormEvent) => { e.preventDefault(); try { await create(form); setOpen(false); } catch (err: any) { alert(err.message); } };
   return (
     <div className="space-y-6">

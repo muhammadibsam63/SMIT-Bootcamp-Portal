@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, Loader2, CheckCircle2, AlertCircle, Smartphone } from "@/components/icons";
+import { apiUrl } from "@/lib/api-url";
 
 /** Enable/disable authenticator-app MFA using /api/auth/mfa. */
 export function MfaPanel() {
@@ -12,7 +13,7 @@ export function MfaPanel() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/mfa", { credentials: "include" });
+      const res = await fetch(apiUrl("/api/auth/mfa"), { credentials: "include" });
       const json = await res.json();
       if (res.ok) setStatus(json.data);
     } catch { /* ignore */ }
@@ -22,7 +23,7 @@ export function MfaPanel() {
   const begin = async () => {
     setBusy(true); setMsg(null);
     try {
-      const res = await fetch("/api/auth/mfa", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "setup" }) });
+      const res = await fetch(apiUrl("/api/auth/mfa"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "setup" }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not start MFA setup");
       const QRCode = (await import("qrcode")).default;
@@ -35,7 +36,7 @@ export function MfaPanel() {
   const enable = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setMsg(null);
     try {
-      const res = await fetch("/api/auth/mfa", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "enable", token }) });
+      const res = await fetch(apiUrl("/api/auth/mfa"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "enable", token }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not enable MFA");
       setMsg({ type: "ok", text: "MFA is now enabled. Future sign-ins need a 6-digit authenticator code." });
@@ -48,7 +49,7 @@ export function MfaPanel() {
   const disable = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setMsg(null);
     try {
-      const res = await fetch("/api/auth/mfa", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "disable", token }) });
+      const res = await fetch(apiUrl("/api/auth/mfa"), { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ action: "disable", token }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not disable MFA");
       setMsg({ type: "ok", text: "MFA was disabled." });
